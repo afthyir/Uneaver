@@ -21,7 +21,7 @@ Chrome, Edge, Brave and other Chromium browsers:
 3. Choose **Load unpacked** and select the project folder.
 4. Pin Uneaver to your toolbar and click it to open the panel.
 
-Firefox 128 or newer: open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `manifest.json`.
+Firefox 140 or newer: open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `manifest.json`.
 
 Safari needs the extension wrapped in an app first. See [PUBLISHING.md](PUBLISHING.md).
 
