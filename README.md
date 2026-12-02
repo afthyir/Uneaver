@@ -1,7 +1,7 @@
-# Uneaver
-
 ## This extension is under review by Chrome, Firefox and Opera.
 Once they are accepted the links will be in the README.md!
+
+# Uneaver
 
 Keeps Instagram Reels, TikTok and YouTube Shorts playing when you switch tabs, minimise the window or click away.
 
