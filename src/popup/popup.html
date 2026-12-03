@@ -13,6 +13,7 @@
           <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
             <rect width="32" height="32" rx="8" class="brand-mark-bg" />
             <path
+              class="brand-mark-u"
               d="M10 9v8a6 6 0 0 0 12 0V9"
               fill="none"
               stroke="#fff"
@@ -35,13 +36,49 @@
 
       <section class="section" aria-labelledby="platforms-title">
         <h2 class="section-title" id="platforms-title">Keep playing on</h2>
-        <ul class="site-list" id="site-list"></ul>
+
+        <div class="site-card" id="site-card">
+          <ul class="site-list" id="site-list">
+            <li class="site is-skeleton" aria-hidden="true">
+              <div class="skeleton-icon"></div>
+              <div class="skeleton-lines"><span></span><span></span></div>
+            </li>
+            <li class="site is-skeleton" aria-hidden="true">
+              <div class="skeleton-icon"></div>
+              <div class="skeleton-lines"><span></span><span></span></div>
+            </li>
+            <li class="site is-skeleton" aria-hidden="true">
+              <div class="skeleton-icon"></div>
+              <div class="skeleton-lines"><span></span><span></span></div>
+            </li>
+          </ul>
+
+          <div class="more-panel" id="more-panel" inert>
+            <div class="more-panel-inner">
+              <ul class="site-list is-more" id="more-list"></ul>
+            </div>
+          </div>
+
+          <button
+            class="more-toggle"
+            id="more-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="more-panel"
+            hidden
+          >
+            <span class="more-label" id="more-label">Show more</span>
+            <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
       </section>
 
       <footer class="footer">
         <a
           class="footer-link"
-          href="https://github.com/Uneaver"
+          href="https://github.com/afthyir/Uneaver"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -55,7 +92,9 @@
       </footer>
     </main>
 
+    <script src="../shared/sites.js"></script>
     <script src="../shared/settings.js"></script>
+    <script src="icons.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

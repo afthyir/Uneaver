@@ -1,29 +1,44 @@
 (() => {
   const PAUSE_GRACE_MS = 1500;
 
-  const site = getSite(location.hostname);
-  if (!site) return;
-
-  let enabled = true;
+  let enabled = false;
+  let switches = {};
+  let catalog = [];
   let lastInput = 0;
 
-  function getSite(host) {
-    if (host.endsWith("instagram.com")) return "instagram";
-    if (host.endsWith("tiktok.com")) return "tiktok";
-    if (host.endsWith("youtube.com")) return "youtube";
-    return null;
+  function hostMatches(site, hostname) {
+    return site.hosts.some(
+      (host) => hostname === host || hostname.endsWith("." + host)
+    );
   }
 
+  function pathMatches(site, pathname) {
+    const under = (prefix) =>
+      pathname === prefix || pathname.startsWith(prefix + "/");
+
+    if (site.onlyPaths && !site.onlyPaths.some(under)) return false;
+    if (site.skipPaths && site.skipPaths.some(under)) return false;
+    return true;
+  }
+
+  // checked on every call, because single-page sites change address without reloading
   function shouldKeepAlive() {
     if (!enabled) return false;
-    if (site === "youtube") return location.pathname.startsWith("/shorts");
-    return true;
+
+    const site = catalog.find(
+      (entry) =>
+        hostMatches(entry, location.hostname) &&
+        pathMatches(entry, location.pathname)
+    );
+    return Boolean(site) && switches[site.id] !== false;
   }
 
   window.addEventListener("uneaver:config", (event) => {
     try {
-      const settings = JSON.parse(event.detail);
-      enabled = settings.enabled && settings.sites[site] !== false;
+      const config = JSON.parse(event.detail);
+      catalog = config.catalog;
+      enabled = config.settings.enabled;
+      switches = config.settings.sites;
     } catch (error) {
       console.warn("Uneaver: could not read settings", error);
     }

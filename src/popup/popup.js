@@ -1,70 +1,39 @@
-const ICONS = {
-  instagram: [
-    ["rect", { x: 3, y: 3, width: 18, height: 18, rx: 5 }],
-    ["circle", { cx: 12, cy: 12, r: 4 }],
-    ["path", { d: "M17.5 6.5h.01" }],
-  ],
-  tiktok: [
-    ["path", { d: "M9 18V5l12-2v13" }],
-    ["circle", { cx: 6, cy: 18, r: 3 }],
-    ["circle", { cx: 18, cy: 16, r: 3 }],
-  ],
-  youtube: [
-    ["path", { d: "M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" }],
-    ["path", { d: "m10 15 5-3-5-3z" }],
-  ],
-};
-
-// adding a site? see "Adding a platform" in the README
-const SITES = [
-  {
-    id: "instagram",
-    name: "Instagram Reels",
-    description: "Reels keep playing in the background",
-    hostname: "instagram.com",
-  },
-  {
-    id: "tiktok",
-    name: "TikTok",
-    description: "Videos keep playing in the background",
-    hostname: "tiktok.com",
-  },
-  {
-    id: "youtube",
-    name: "YouTube Shorts",
-    description: "Shorts keep playing in the background",
-    hostname: "youtube.com",
-  },
-];
-
 const masterToggle = document.getElementById("master-toggle");
+const siteCard = document.getElementById("site-card");
 const siteList = document.getElementById("site-list");
+const morePanel = document.getElementById("more-panel");
+const moreList = document.getElementById("more-list");
+const moreToggle = document.getElementById("more-toggle");
+const moreLabel = document.getElementById("more-label");
 const statusText = document.getElementById("status");
 const versionText = document.getElementById("version");
 
 let settings = UneaverSettings.DEFAULTS;
+let moreHint = "Show more";
 
 async function init() {
   versionText.textContent = `v${chrome.runtime.getManifest().version}`;
 
   settings = await UneaverSettings.load();
-  const currentHostname = await getCurrentHostname();
+  const currentSite = await getCurrentSite();
 
-  renderSites(currentHostname);
+  renderSites(currentSite);
   render();
 
   masterToggle.addEventListener("change", () => {
     settings.enabled = masterToggle.checked;
     persist();
   });
+  moreToggle.addEventListener("click", () => setMoreOpen(!isMoreOpen()));
 }
 
-async function getCurrentHostname() {
+async function getCurrentSite() {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    return new URL(tab.url).hostname;
+    const { hostname, pathname } = new URL(tab.url);
+    return UneaverSites.find(hostname, pathname);
   } catch {
-    return "";
+    return undefined;
   }
 }
 
@@ -92,9 +61,14 @@ function createIcon(shapes) {
   return svg;
 }
 
-function createSiteRow(site, isCurrentTab) {
+function createSiteRow(site, { isCurrentTab = false, enterAt = null } = {}) {
   const item = element("li", "site");
   item.dataset.site = site.id;
+
+  if (enterAt !== null) {
+    item.classList.add("is-entering");
+    item.style.setProperty("--i", enterAt);
+  }
 
   const icon = element("div", "site-icon");
   icon.appendChild(createIcon(ICONS[site.id]));
@@ -123,20 +97,60 @@ function createSiteRow(site, isCurrentTab) {
   return item;
 }
 
-function renderSites(currentHostname) {
-  siteList.replaceChildren();
+// The main list holds the primary sites. If you are on a site from "Show more",
+// it joins the top of the main list so you do not have to dig for it.
+function renderSites(currentSite) {
+  const promoted = currentSite && !currentSite.primary ? [currentSite] : [];
+  const visible = [...promoted, ...UneaverSites.list.filter((site) => site.primary)];
+  const hidden = UneaverSites.list.filter(
+    (site) => !site.primary && site !== currentSite
+  );
 
-  for (const site of SITES) {
-    const isCurrentTab = currentHostname.endsWith(site.hostname);
-    siteList.appendChild(createSiteRow(site, isCurrentTab));
+  siteList.replaceChildren(
+    ...visible.map((site, index) =>
+      createSiteRow(site, { isCurrentTab: site === currentSite, enterAt: index })
+    )
+  );
+  moreList.replaceChildren(...hidden.map((site) => createSiteRow(site)));
+
+  moreToggle.hidden = hidden.length === 0;
+  moreHint = describeMore(hidden);
+  setMoreOpen(false);
+}
+
+function describeMore(hidden) {
+  const MAX_LENGTH = 36;
+  const label = (names) => {
+    const rest = hidden.length - names.length;
+    const tail = rest > 0 ? ` and ${rest} more` : "";
+    return `Show more (${names.join(", ")}${tail})`;
+  };
+
+  const names = [];
+  for (const site of hidden) {
+    const next = [...names, site.name];
+    if (names.length > 0 && label(next).length > MAX_LENGTH) break;
+    names.push(site.name);
   }
+  return label(names);
+}
+
+function isMoreOpen() {
+  return moreToggle.getAttribute("aria-expanded") === "true";
+}
+
+function setMoreOpen(open) {
+  moreToggle.setAttribute("aria-expanded", String(open));
+  morePanel.classList.toggle("is-open", open);
+  morePanel.inert = !open;
+  moreLabel.textContent = open ? "Show less" : moreHint;
 }
 
 function render() {
   masterToggle.checked = settings.enabled;
-  siteList.classList.toggle("is-disabled", !settings.enabled);
+  siteCard.classList.toggle("is-disabled", !settings.enabled);
 
-  for (const item of siteList.children) {
+  for (const item of document.querySelectorAll(".site[data-site]")) {
     const input = item.querySelector("input");
     const isOn = settings.sites[item.dataset.site];
 
@@ -151,7 +165,7 @@ function render() {
 function describeStatus() {
   if (!settings.enabled) return "Paused. Videos pause as usual.";
 
-  const count = Object.values(settings.sites).filter(Boolean).length;
+  const count = UneaverSites.list.filter((site) => settings.sites[site.id]).length;
   if (count === 0) return "On, but no platforms selected";
   if (count === 1) return "Active on 1 platform";
   return `Active on ${count} platforms`;

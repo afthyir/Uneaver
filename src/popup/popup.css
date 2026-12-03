@@ -40,13 +40,16 @@
 
 body {
   width: 340px;
+  max-height: 600px;
   margin: 0;
+  overflow-y: auto;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
   font-size: 13px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
+  scrollbar-width: thin;
 }
 
 h1,
@@ -87,6 +90,7 @@ ul {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+  animation: rise 320ms ease both;
 }
 
 .brand {
@@ -104,6 +108,11 @@ ul {
 
 .brand-mark-bg {
   fill: var(--accent);
+}
+
+.brand-mark-u {
+  stroke-dasharray: 36;
+  animation: draw 650ms 120ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
 }
 
 .brand-name {
@@ -130,7 +139,7 @@ ul {
   font-weight: 500;
 }
 
-.site-list {
+.site-card {
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -141,7 +150,7 @@ ul {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 10px 14px;
   transition: background-color 120ms ease;
 }
 
@@ -153,12 +162,17 @@ ul {
   background: var(--surface-hover);
 }
 
+.site.is-entering {
+  animation: rise 340ms ease both;
+  animation-delay: calc(140ms + var(--i, 0) * 55ms);
+}
+
 .site-icon {
   display: grid;
   flex: none;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   background: var(--accent-soft);
   color: var(--accent);
   border-radius: var(--radius-md);
@@ -166,8 +180,8 @@ ul {
 }
 
 .site-icon .icon {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
 }
 
 .site-text {
@@ -186,8 +200,11 @@ ul {
 }
 
 .site-description {
+  overflow: hidden;
   color: var(--text-muted);
   font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .badge {
@@ -204,8 +221,119 @@ ul {
   color: var(--text-muted);
 }
 
-.site-list.is-disabled .site {
+.site-card.is-disabled .site {
   opacity: 0.55;
+}
+
+.more-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms ease;
+}
+
+.more-panel.is-open {
+  grid-template-rows: 1fr;
+}
+
+.more-panel-inner {
+  min-height: 0;
+  max-height: 164px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.more-panel:not(.is-open) .more-panel-inner {
+  overflow: hidden;
+}
+
+.site-list.is-more .site:first-child {
+  border-top: 1px solid var(--border);
+}
+
+.more-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 14px;
+  background: transparent;
+  color: var(--text-muted);
+  border: 0;
+  border-top: 1px solid var(--border);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.more-toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.more-toggle:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+.more-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex: none;
+  transition: transform 240ms ease;
+}
+
+.more-toggle[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.is-skeleton {
+  pointer-events: none;
+}
+
+.skeleton-icon,
+.skeleton-lines span {
+  background: linear-gradient(
+    90deg,
+    var(--bg) 25%,
+    var(--surface-hover) 50%,
+    var(--bg) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+.skeleton-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+}
+
+.skeleton-lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skeleton-lines span {
+  height: 9px;
+  border-radius: 999px;
+}
+
+.skeleton-lines span:first-child {
+  width: 45%;
+}
+
+.skeleton-lines span:last-child {
+  width: 75%;
 }
 
 .switch {
@@ -294,8 +422,37 @@ ul {
   outline-offset: 3px;
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
     transition: none !important;
   }
 }

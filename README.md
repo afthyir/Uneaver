@@ -1,17 +1,21 @@
-## This extension is under review by Chrome, Firefox and Opera.
-Once they are accepted the links will be in the README.md!
-
 # Uneaver
 
-Keeps Instagram Reels, TikTok and YouTube Shorts playing when you switch tabs, minimise the window or click away.
+Keeps videos playing when you switch tabs, minimise the window or click away.
 
-Uneaver is a small, dependency-free browser extension. There is no build step, no tracking and no network access. Everything runs locally in your browser.
+Uneaver is a small browser extension with no dependencies, no build step, no tracking and no network access. Everything runs locally in your browser.
+
+## Supported sites
+
+Instagram Reels, TikTok, YouTube, YouTube Shorts, X, Facebook, Threads, Reddit, Snapchat Spotlight, Pinterest, LinkedIn and Twitch.
+
+The popup shows Instagram Reels, TikTok and YouTube up front and tucks the rest under "Show more". If you open the popup while you are on one of the hidden sites, it moves to the top of the list by itself.
 
 ## Features
 
-- Videos keep playing in the background on Instagram, TikTok and YouTube Shorts
-- A panel with a switch for each platform, plus one master switch
-- Turn a platform off and it pauses exactly like it normally does
+- Videos keep playing in the background on every site above
+- A switch for each site, plus a master switch
+- Turn a site off and it pauses like it normally does
+- YouTube and YouTube Shorts are separate switches
 - Settings sync across your devices through your browser account
 - Follows your system light or dark theme
 
@@ -30,13 +34,11 @@ Safari needs the extension wrapped in an app first. See [PUBLISHING.md](PUBLISHI
 
 ## How it works
 
-Websites pause video when a tab is hidden. They find out by reading the Page Visibility API and by listening for window focus events. Uneaver runs inside the page before the site's own code and does three things while a platform is switched on:
+Websites pause video when a tab is hidden. They find out by reading the Page Visibility API and by listening for window focus events. Uneaver runs inside the page before the site's own code and does three things while a site is switched on:
 
 1. Makes `document.hidden`, `document.visibilityState` and `document.hasFocus()` report that the page is visible and focused.
 2. Stops `visibilitychange` and window `blur` events from reaching the site.
 3. As a safety net, resumes any video that pauses on its own while the tab is hidden. A pause within a moment of your own click or key press is treated as your choice and left alone.
-
-On YouTube only Shorts are affected. Regular videos behave normally.
 
 ## Project structure
 
@@ -44,6 +46,8 @@ On YouTube only Shorts are affected. Regular videos behave normally.
 Uneaver/
   manifest.json            Extension manifest (Manifest V3)
   icons/                   Toolbar and store icons
+  scripts/
+    check-manifest.js      Checks that manifest.json covers every site
   src/
     content/
       keepalive.js         Runs in the page, keeps videos playing
@@ -52,22 +56,24 @@ Uneaver/
       popup.html           Panel markup
       popup.css            Panel styles
       popup.js             Panel behaviour
+      icons.js             Icon shapes for each site
     shared/
+      sites.js             The list of supported sites
       settings.js          Loading and saving settings
   PUBLISHING.md            Steps for each browser store
 ```
 
-## Adding a platform
+## Adding a site
 
-1. Add its address to `host_permissions` and both `matches` lists in `manifest.json`.
-2. Add a default to `UneaverSettings.DEFAULTS` in `src/shared/settings.js`.
-3. Teach `detectSite` and `isActive` in `src/content/keepalive.js` about it.
-4. Add an entry to `SITES` and an icon to `ICONS` in `src/popup/popup.js`.
+1. Add an entry to the list in `src/shared/sites.js`. Give it an id, a name, a short description and its hosts. Use `onlyPaths` or `skipPaths` if it only applies to part of a site. Set `primary: true` to keep it in the main list.
+2. Add its icon to `src/popup/icons.js`, using the same id.
+3. Add its address to `host_permissions` and both `matches` lists in `manifest.json`, then run `node scripts/check-manifest.js` to confirm nothing is missing.
 
 ## Known limitations
 
 - Pausing with a hardware media key while the tab is in the background will be undone, because the browser reports it like any other automatic pause.
-- Sites change their code often. If a platform starts pausing again, please open an issue.
+- Sites change their code often. If one starts pausing again, please open an issue.
+- Not every site pauses hidden tabs in the first place, so on some of them you may notice no difference.
 - Keeping video playing in hidden tabs uses a little more battery and data.
 
 ## Contributing

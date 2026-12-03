@@ -1,11 +1,7 @@
 const UneaverSettings = (() => {
   const DEFAULTS = {
     enabled: true,
-    sites: {
-      instagram: true,
-      tiktok: true,
-      youtube: true,
-    },
+    sites: Object.fromEntries(UneaverSites.list.map((site) => [site.id, true])),
   };
 
   async function load() {

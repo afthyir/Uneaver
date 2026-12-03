@@ -1,16 +1,26 @@
 {
   "manifest_version": 3,
   "name": "Uneaver",
-  "version": "1.0.0",
-  "description": "Keeps Instagram Reels, TikTok and YouTube Shorts playing when you switch tabs or windows.",
-  "homepage_url": "https://github.com/Uneaver",
+  "version": "1.1.0",
+  "description": "Keeps Instagram Reels, TikTok, YouTube and more playing when you switch tabs or windows.",
+  "homepage_url": "https://github.com/afthyir/Uneaver",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
     "*://*.instagram.com/*",
     "*://*.tiktok.com/*",
-    "*://*.youtube.com/*"
+    "*://*.youtube.com/*",
+    "*://*.facebook.com/*",
+    "*://*.threads.com/*",
+    "*://*.threads.net/*",
+    "*://*.x.com/*",
+    "*://*.twitter.com/*",
+    "*://*.reddit.com/*",
+    "*://*.snapchat.com/*",
+    "*://*.pinterest.com/*",
+    "*://*.linkedin.com/*",
+    "*://*.twitch.tv/*"
   ],
   "action": {
     "default_title": "Uneaver",
@@ -33,7 +43,17 @@
       "matches": [
         "*://*.instagram.com/*",
         "*://*.tiktok.com/*",
-        "*://*.youtube.com/*"
+        "*://*.youtube.com/*",
+        "*://*.facebook.com/*",
+        "*://*.threads.com/*",
+        "*://*.threads.net/*",
+        "*://*.x.com/*",
+        "*://*.twitter.com/*",
+        "*://*.reddit.com/*",
+        "*://*.snapchat.com/*",
+        "*://*.pinterest.com/*",
+        "*://*.linkedin.com/*",
+        "*://*.twitch.tv/*"
       ],
       "js": [
         "src/content/keepalive.js"
@@ -45,9 +65,20 @@
       "matches": [
         "*://*.instagram.com/*",
         "*://*.tiktok.com/*",
-        "*://*.youtube.com/*"
+        "*://*.youtube.com/*",
+        "*://*.facebook.com/*",
+        "*://*.threads.com/*",
+        "*://*.threads.net/*",
+        "*://*.x.com/*",
+        "*://*.twitter.com/*",
+        "*://*.reddit.com/*",
+        "*://*.snapchat.com/*",
+        "*://*.pinterest.com/*",
+        "*://*.linkedin.com/*",
+        "*://*.twitch.tv/*"
       ],
       "js": [
+        "src/shared/sites.js",
         "src/shared/settings.js",
         "src/content/bridge.js"
       ],
