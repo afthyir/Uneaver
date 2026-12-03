@@ -72,7 +72,7 @@ Uneaver/
 ## Known limitations
 
 - Pausing with a hardware media key while the tab is in the background will be undone, because the browser reports it like any other automatic pause.
-- Sites change their code often. If one starts pausing again, please open an issue.
+- Sites change their code often. If one starts pausing again, please open an [issue](https://github.com/afthyir/Uneaver/issues).
 - Not every site pauses hidden tabs in the first place, so on some of them you may notice no difference.
 - Keeping video playing in hidden tabs uses a little more battery and data.
 
